@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamSnap — Exam Resizer, PDF & Document Suite</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-box">ES</div>
+        <div>
+          <h1>ExamSnap</h1>
+          <p>RRB & Exam Resizer • PDF Tools • Instant Doc Reader</p>
+        </div>
+      </div>
+      <div id="statusBadge" class="status-badge offline">Backend Off</div>
+    </header>
+
+    <div id="globalAlert" class="alert hidden"></div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="quick">Quick Resize</button>
+      <button class="tab-btn" data-tab="custom">Custom / Auto Exam</button>
+      <button class="tab-btn" data-tab="pdf">PDF & Scan Suite</button>
+      <button class="tab-btn" data-tab="reader">Doc Reader</button>
+    </nav>
+
+    <section id="tab-quick" class="tab-panel active">
+      <div class="card">
+        <div class="grid-2">
+          <div class="field">
+            <label for="examSelect">Select Exam</label>
+            <select id="examSelect"></select>
+          </div>
+          <div class="field">
+            <label for="docTypeSelect">Document Type</label>
+            <select id="docTypeSelect"></select>
+          </div>
+        </div>
+
+        <div id="specInfoBox" class="info-strip">Spec details will load here...</div>
+
+        <div class="sub-box">
+          <div class="sub-title">Name & Date Stamp (Optional — for Photo)</div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="candidateName">Candidate Name</label>
+              <input id="candidateName" type="text" placeholder="e.g. GANESH" />
+            </div>
+            <div class="field">
+              <label for="stampDate">Date</label>
+              <input id="stampDate" type="text" placeholder="e.g. 02-12-2026" />
+            </div>
+          </div>
+        </div>
+
+        <label class="dropzone" for="quickFile">
+          <input id="quickFile" type="file" accept="image/*,.pdf" hidden />
+          <div class="dz-title">Tap or Drop Photo / Signature</div>
+          <div id="quickFileName" class="dz-sub">JPG, PNG, WEBP supported</div>
+        </label>
+
+        <button id="quickProcessBtn" class="primary-btn">Make Exam Ready</button>
+      </div>
+    </section>
+
+    <section id="tab-custom" class="tab-panel">
+      <div class="card">
+        <div class="sub-title">Auto-Find / Save Any Exam Spec (RRB, SSC, APPSC, etc.)</div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="customExamName">Exam Name</label>
+            <input id="customExamName" type="text" placeholder="e.g. RRB NTPC or APPSC" />
+          </div>
+          <div class="field">
+            <label for="customDocType">Document Type</label>
+            <input id="customDocType" type="text" value="Signature" placeholder="Signature / Photo / SC/ST Certificate" />
+          </div>
+        </div>
+
+        <div class="row-actions">
+          <button id="autoLookupBtn" type="button" class="secondary-btn">Auto-Fetch Latest Spec</button>
+          <button id="saveSpecBtn" type="button" class="secondary-btn">Save Preset</button>
+        </div>
+
+        <div class="grid-4">
+          <div class="field">
+            <label for="customWidth">Width (px)</label>
+            <input id="customWidth" type="number" value="280" />
+          </div>
+          <div class="field">
+            <label for="customHeight">Height (px)</label>
+            <input id="customHeight" type="number" value="120" />
+          </div>
+          <div class="field">
+            <label for="customMinKb">Min KB</label>
+            <input id="customMinKb" type="number" value="30" />
+          </div>
+          <div class="field">
+            <label for="customMaxKb">Max KB</label>
+            <input id="customMaxKb" type="number" value="49" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="customFormat">Output Format</label>
+          <select id="customFormat">
+            <option value="JPEG">JPEG</option>
+            <option value="PDF">PDF</option>
+          </select>
+        </div>
+
+        <label class="dropzone" for="customFile">
+          <input id="customFile" type="file" accept="image/*" hidden />
+          <div class="dz-title">Tap or Drop Image to Resize</div>
+          <div id="customFileName" class="dz-sub">Select image file</div>
+        </label>
+
+        <button id="customProcessBtn" class="primary-btn">Process Custom File</button>
+      </div>
+    </section>
+
+    <section id="tab-pdf" class="tab-panel">
+      <div class="card">
+        <div class="sub-title">PDF Converter, Scanner & Maker</div>
+
+        <div class="field">
+          <label for="pdfToolSelect">Choose Tool</label>
+          <select id="pdfToolSelect">
+            <option value="image-to-pdf">Single Image → PDF</option>
+            <option value="make-pdf">Multiple Images → Single PDF (Make PDF)</option>
+            <option value="scan-to-pdf">Document Scan → Clean PDF</option>
+            <option value="pdf-to-image">PDF Page → JPG Image</option>
+            <option value="pdf-to-doc">PDF → Word (.docx)</option>
+            <option value="pdf-to-excel">PDF → Excel (.xlsx)</option>
+          </select>
+        </div>
+
+        <div id="scanModeRow" class="field hidden">
+          <label for="scanMode">Scan Style</label>
+          <select id="scanMode">
+            <option value="document">Enhanced Document (Color)</option>
+            <option value="bw">Crisp Black & White</option>
+          </select>
+        </div>
+
+        <div id="pdfPageRow" class="field hidden">
+          <label for="pdfPageNum">Page Number</label>
+          <input id="pdfPageNum" type="number" min="1" value="1" />
+        </div>
+
+        <label class="dropzone" for="pdfToolFiles">
+          <input id="pdfToolFiles" type="file" multiple hidden />
+          <div class="dz-title">Tap or Drop File(s)</div>
+          <div id="pdfToolFileName" class="dz-sub">Select image or PDF file(s)</div>
+        </label>
+
+        <button id="pdfRunBtn" class="primary-btn">Run PDF Tool</button>
+
+        <div class="sub-box">
+          <div class="sub-title">Camera Scan to PDF</div>
+          <p class="hint-text">
+            Take a document photo using your camera. The app will automatically
+            clean it, convert it to PDF, and show the Download button.
+          </p>
+
+          <input
+            id="cameraScanFile"
+            type="file"
+            accept="image/*"
+            capture="environment"
+            hidden
+          />
+
+          <button id="openCameraBtn" type="button" class="primary-btn">
+            Open Camera and Scan Document
+          </button>
+
+          <div id="cameraScanFileName" class="selected-file-banner">
+            No camera scan selected yet.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-reader" class="tab-panel">
+      <div class="card">
+        <div class="sub-title">Mobile / PC File Manager and Instant Document Reader</div>
+
+        <p class="hint-text">
+          Select any file from your phone or PC File Manager—PDF, DOCX, XLSX,
+          CSV, TXT, image, code, archive, and more—to display its available
+          content instantly on the screen.
+        </p>
+
+        <div class="perm-box">
+          <label class="perm-check-row" for="fileAccessConfirm">
+            <input id="fileAccessConfirm" type="checkbox" />
+            <span>
+              <strong>Remember File Manager Access:</strong>
+              Allow this application to open and read documents selected from
+              the File Manager. This choice is remembered in this browser.
+            </span>
+          </label>
+        </div>
+
+        <input id="readerFile" type="file" accept="*/*" hidden />
+
+        <button id="openFileManagerBtn" type="button" class="primary-btn">
+          Open File Manager and Choose Any Document
+        </button>
+
+        <div id="readerFileName" class="selected-file-banner">
+          No file selected yet. Click the button above to open File Manager.
+        </div>
+
+        <div class="row-actions">
+          <button id="readDocBtn" type="button" class="secondary-btn">Re-Read Current File</button>
+          <button id="copyTextBtn" type="button" class="secondary-btn">Copy Content</button>
+        </div>
+
+        <div id="readerMeta" class="info-strip hidden"></div>
+        <div id="readerImagePreview" class="preview-box hidden"></div>
+        <pre id="readerOutput" class="doc-viewer hidden"></pre>
+      </div>
+    </section>
+
+    <section id="resultCard" class="card result-card hidden">
+      <div class="result-header">
+        <div>
+          <h2 id="resultTitle">Ready File</h2>
+          <p id="resultMeta" class="hint-text"></p>
+        </div>
+        <a id="downloadLink" class="download-btn" download="examsnap_output">Download</a>
+      </div>
+      <div id="previewContainer" class="preview-box"></div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

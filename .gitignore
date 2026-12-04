@@ -1,0 +1,6 @@
+node_modules/
+__pycache__/
+*.bak
+android/app/build/
+android/.gradle/
+_p1.txt
