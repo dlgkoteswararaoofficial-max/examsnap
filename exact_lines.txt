@@ -1,0 +1,11 @@
+
+C:\Users\ganes\exam_resizer>cd /d C:\Users\ganes\exam_resizer && copy /y backend.py backend.py.bak && powershell -Command "$p='backend.py'; $c=[System.IO.File]::ReadAllText($p); if ($c -notmatch 'import html') { $c=$c -replace 'import re', \"import html`r`nimport re\", 1 }; $c=$c -replace 'if doc_type\.lower\(\) == \"photo\" and', 'if \"photo\" in doc_type.lower() and'; $c=$c -replace 'xml_data = zf\.read\(\"word/document\.xml\"\)\.decode\(\"utf-8\", errors=\"replace\"\)', 'xml_data = html.unescape(zf.read(\"word/document.xml\").decode(\"utf-8\", errors=\"replace\"))'; [System.IO.File]::WriteAllText($p, $c, [System.Text.UTF8Encoding]::new($false))"
+        1 file(s) copied.
+The -ireplace operator allows only two elements to follow it, not 3.
+At line:1 char:96
++ ... AllText($p); if ($c -notmatch 'import html') { $c=$c -replace
+'import ...
++                                                          ~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (System.Object[]:Objec
+   t[]) [], RuntimeException
+    + FullyQualifiedErrorId : BadReplaceArgument

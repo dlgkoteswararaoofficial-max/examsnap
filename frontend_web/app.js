@@ -13,10 +13,10 @@ async function renderReaderFileVisual(file) {
       readerImagePreview.classList.remove("hidden");
       readerOutput.classList.add("hidden");
       readerMeta.textContent = `File: ${file.name} | PDF Pages: ${pdf.numPages} | Size: ${(file.size / 1024).toFixed(1)} KB`;
-      const maxPages = Math.min(pdf.numPages, 25);
+      const maxPages = Math.min(pdf.numPages, 12);
       for (let p = 1; p <= maxPages; p++) {
         const page = await pdf.getPage(p);
-        const viewport = page.getViewport({ scale: 1.2 });
+        const viewport = page.getViewport({ scale: 1.0 });
         const canvas = document.createElement("canvas");
         canvas.width = viewport.width;
         canvas.height = viewport.height;
@@ -552,6 +552,7 @@ async function displayAnySelectedDocument(file) {
   readerOutput.textContent = "Reading document content...";
   readerImagePreview.innerHTML = "";
   readerImagePreview.classList.add("hidden");
+  if (await renderReaderFileVisual(file)) return;
 
   if (file.type && file.type.startsWith("image/")) {
     const imgUrl = URL.createObjectURL(file);
