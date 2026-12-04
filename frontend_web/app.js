@@ -3,60 +3,95 @@ async function renderReaderFileVisual(file) {
   const readerMeta = document.getElementById("readerMeta");
   const readerImagePreview = document.getElementById("readerImagePreview");
   const readerOutput = document.getElementById("readerOutput");
-  if (!readerOutput || !readerMeta) return false;
+  if (!readerOutput || !readerMeta || !readerImagePreview) return false;
+
   if (name.endsWith(".pdf") && window.pdfjsLib) {
     try {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      readerMeta.textContent = `Loading PDF "${file.name}"...`;
       const buf = await file.arrayBuffer();
       const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
       readerImagePreview.innerHTML = "";
       readerImagePreview.classList.remove("hidden");
       readerOutput.classList.add("hidden");
-      readerMeta.textContent = `File: ${file.name} | PDF Pages: ${pdf.numPages} | Size: ${(file.size / 1024).toFixed(1)} KB`;
-      const maxPages = Math.min(pdf.numPages, 12);
-      for (let p = 1; p <= maxPages; p++) {
-        const page = await pdf.getPage(p);
-        const viewport = page.getViewport({ scale: 1.0 });
-        const canvas = document.createElement("canvas");
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        canvas.style.maxWidth = "100%";
-        canvas.style.height = "auto";
-        canvas.style.display = "block";
-        canvas.style.margin = "0 auto 12px";
-        const ctx = canvas.getContext("2d");
-        await page.render({ canvasContext: ctx, viewport }).promise;
-        readerImagePreview.appendChild(canvas);
+      let rendered = 0;
+      const batch = 10;
+      const btn = document.createElement("button");
+      btn.className = "primary-btn";
+      btn.style.margin = "12px auto";
+      btn.style.display = "none";
+      async function loadNext() {
+        btn.style.display = "none";
+        const end = Math.min(rendered + batch, pdf.numPages);
+        for (let p = rendered + 1; p <= end; p++) {
+          readerMeta.textContent = `File: ${file.name} | Page ${p}/${pdf.numPages} | Size: ${(file.size/1024).toFixed(1)} KB`;
+          const page = await pdf.getPage(p);
+          const vp = page.getViewport({ scale: 1.1 });
+          const c = document.createElement("canvas");
+          c.width = vp.width; c.height = vp.height;
+          c.style.cssText = "max-width:100%;height:auto;display:block;margin:0 auto 12px;background:#fff;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,0.15);";
+          await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+          readerImagePreview.insertBefore(c, btn);
+        }
+        rendered = end;
+        readerMeta.textContent = `File: ${file.name} | Showing ${rendered}/${pdf.numPages} pages | Size: ${(file.size/1024).toFixed(1)} KB`;
+        if (rendered < pdf.numPages) {
+          btn.textContent = `Load Next ${Math.min(batch, pdf.numPages - rendered)} Pages (${rendered}/${pdf.numPages})`;
+          btn.style.display = "block";
+        }
       }
-      if (pdf.numPages > maxPages) {
-        const note = document.createElement("p");
-        note.textContent = `Showing first ${maxPages} of ${pdf.numPages} pages for smooth mobile viewing.`;
-        readerImagePreview.appendChild(note);
-      }
+      btn.onclick = loadNext;
+      readerImagePreview.appendChild(btn);
+      await loadNext();
       return true;
-    } catch (err) {
-      return false;
-    }
+    } catch (e) { return false; }
   }
-  if ((name.endsWith(".xlsx") || name.endsWith(".xls") || name.endsWith(".csv")) && window.XLSX) {
+
+  if ((name.endsWith(".xlsx") || name.endsWith(".xls")) && window.XLSX) {
     try {
       const buf = await file.arrayBuffer();
       const wb = window.XLSX.read(buf, { type: "array" });
-      const parts = wb.SheetNames.map((sheetName) => {
-        const csvText = window.XLSX.utils.sheet_to_csv(wb.Sheets[sheetName]);
-        return `=== Sheet: ${sheetName} ===
-${csvText}`;
+      readerImagePreview.innerHTML = "";
+      readerImagePreview.classList.remove("hidden");
+      readerOutput.classList.add("hidden");
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "background:#fff;color:#111;padding:10px;border-radius:8px;overflow-x:auto;text-align:left;font-size:12px;";
+      wrap.innerHTML = "<style>.xl-tbl table{border-collapse:collapse;width:100%;margin-bottom:14px;}.xl-tbl td,.xl-tbl th{border:1px solid #cbd5e1;padding:5px 8px;white-space:nowrap;}</style>";
+      wb.SheetNames.forEach((sn) => {
+        const h = document.createElement("div");
+        h.textContent = sn;
+        h.style.cssText = "font-weight:700;margin:8px 0 4px;color:#1e40af;";
+        const tbl = document.createElement("div");
+        tbl.className = "xl-tbl";
+        tbl.innerHTML = window.XLSX.utils.sheet_to_html(wb.Sheets[sn]);
+        wrap.appendChild(h);
+        wrap.appendChild(tbl);
       });
-      readerMeta.textContent = `File: ${file.name} | Sheets: ${wb.SheetNames.length} | Size: ${(file.size / 1024).toFixed(1)} KB`;
-      readerOutput.classList.remove("hidden");
-      readerOutput.textContent = parts.join("\n\n") || "(Empty spreadsheet)";
+      readerImagePreview.appendChild(wrap);
+      readerMeta.textContent = `File: ${file.name} | Sheets: ${wb.SheetNames.length} | Size: ${(file.size/1024).toFixed(1)} KB`;
       return true;
-    } catch (err) {
-      return false;
-    }
+    } catch (e) { return false; }
   }
+
+  if (name.endsWith(".docx") && window.mammoth) {
+    try {
+      const buf = await file.arrayBuffer();
+      const res = await window.mammoth.convertToHtml({ arrayBuffer: buf });
+      readerImagePreview.innerHTML = "";
+      readerImagePreview.classList.remove("hidden");
+      readerOutput.classList.add("hidden");
+      const docBox = document.createElement("div");
+      docBox.style.cssText = "background:#fff;color:#111;padding:16px;border-radius:8px;text-align:left;line-height:1.5;overflow-x:auto;box-shadow:0 2px 6px rgba(0,0,0,0.12);";
+      docBox.innerHTML = res.value || "<p>(Empty document)</p>";
+      readerImagePreview.appendChild(docBox);
+      readerMeta.textContent = `File: ${file.name} | DOCX | Size: ${(file.size/1024).toFixed(1)} KB`;
+      return true;
+    } catch (e) { return false; }
+  }
+
   return false;
 }
+
 
 const API_BASE = 'https://examsnap-ppv0.onrender.com';
 const FILE_ACCESS_PERMISSION_KEY = "examsnap_file_manager_access_granted";
